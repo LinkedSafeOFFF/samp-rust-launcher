@@ -1,0 +1,33 @@
+
+name: Build SA-MP Rust Launcher
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Extract project
+        shell: pwsh
+        run: |
+          Expand-Archive samp-rust-launcher-source.zip -DestinationPath .
+          
+      - name: Compile
+        working-directory: samp-rust-launcher
+        run: cargo build --release
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: SA-MP-Rust-Launcher
+          path: samp-rust-launcher/target/release/samp-rust-launcher.exe
